@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduEarn - Study & Earn (Advanced) — Astitva</title>
+  <style>
+    /* -------------------------
+       Base & fonts
+       ------------------------- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+    :root{
+      --c1:#ff6b6b; /* red */
+      --c2:#ffb86b; /* orange */
+      --c3:#ffd56b; /* yellow */
+      --c4:#6bffb8; /* mint */
+      --c5:#6bd1ff; /* sky */
+      --c6:#8b6bff; /* violet */
+      --c7:#ff6bd9; /* pink */
+      --c8:#3b82f6; /* blue */
+      --c9:#0b2545; /* deep navy for text */
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      min-height:100vh;
+      color:var(--c9);
+      overflow-y:auto;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* -------------------------
+       Animated layered background
+       - moving gradient (large subtle) + particle layer (canvas)
+       ------------------------- */
+    .bg-anim{
+      position:fixed;inset:0;z-index:-999;pointer-events:none;overflow:hidden;
+      background: linear-gradient(120deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6),var(--c7),var(--c8));
+      background-size: 180% 180%;
+      animation: bgMove 18s linear infinite;
+      filter:blur(30px) saturate(1.05) contrast(1.02);
+      opacity:0.9;
+    }
+    @keyframes bgMove{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    canvas#particles{position:fixed;inset:0;z-index:-998;opacity:0.85;mix-blend-mode:screen;}
+
+    /* -------------------------
+       Layout & components
+       ------------------------- */
+    header{
+      position:sticky;top:0;z-index:40;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 18px;backdrop-filter: blur(6px);
+      background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.28));
+      border-bottom:1px solid rgba(11,37,78,0.06);
+      box-shadow:0 6px 18px rgba(11,37,78,0.06);
+    }
+    header .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:44px;height:44px;border-radius:10px;
+      background: conic-gradient(from 120deg,var(--c1),var(--c4),var(--c6),var(--c8));
+      display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;
+      box-shadow:0 6px 18px rgba(11,37,78,0.12);
+    }
+    header h1{font-size:16px;color:var(--c9);font-weight:700}
+    nav ul{display:flex;gap:12px;list-style:none;align-items:center}
+    nav a{color:var(--c9);text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600}
+    nav a:hover{background:rgba(11,37,78,0.05)}
+
+    .container{width:94%;max-width:1180px;margin:20px auto 120px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.78));
+      border-radius:14px;padding:16px;border:1px solid rgba(11,37,78,0.06);
+      box-shadow:0 10px 30px rgba(11,37,78,0.06);
+    }
+    .hero{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+    }
+    .badge{background:var(--glass);padding:6px 10px;border-radius:999px;font-weight:700;color:var(--c9)}
+    .small{font-size:13px;color:rgba(11,37,78,0.8)}
+
+    /* colorful section chips (9 colors) */
+    .color-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{padding:8px 10px;border-radius:10px;color:#fff;font-weight:700;font-size:13px}
+    .chip.c1{background:var(--c1)} .chip.c2{background:var(--c2);color:#222}
+    .chip.c3{background:var(--c3);color:#222} .chip.c4{background:var(--c4);color:#022}
+    .chip.c5{background:var(--c5);color:#022} .chip.c6{background:var(--c6)}
+    .chip.c7{background:var(--c7)} .chip.c8{background:var(--c8)} .chip.c9{background:linear-gradient(90deg,#0b2545,#12316d)}
+
+    .top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .btn{background:var(--c9);color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn.secondary{background:transparent;color:var(--c9);border:2px solid rgba(11,37,78,0.08)}
+    .btn.ghost{background:transparent;border:0;color:var(--c9);font-weight:600}
+
+    ul.study-list{list-style:decimal;padding-left:18px;margin-top:10px}
+    ul.study-list li{margin:8px 0}
+
+    .ppt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .ppt-item{background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.7));padding:10px;border-radius:10px;border:1px dashed rgba(11,37,78,0.06)}
+    .ppt-item .meta{font-size:12px;color:rgba(11,37,78,0.7);margin-top:8px}
+
+    .quiz-q{background:rgba(11,37,78,0.02);padding:12px;border-radius:10px;margin:8px 0;border:1px solid rgba(11,37,78,0.04)}
+    .option{display:block;padding:8px;border-radius:8px;margin:6px 0;border:1px solid rgba(11,37,78,0.04);cursor:pointer;background:transparent}
+    .option input{margin-right:8px}
+
+    footer{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg, rgba(11,37,78,0.96), rgba(18,49,109,0.96));color:#fff;padding:10px 18px;text-align:center;font-weight:600;z-index:30}
+
+    .flex{display:flex;gap:8px;align-items:center}
+    label.input{display:block;margin:8px 0}
+    input[type="text"],input[type="number"],textarea,select{padding:10px;border-radius:10px;border:1px solid rgba(11,37,78,0.06);width:100%;background:transparent}
+    .pending{background:linear-gradient(180deg,#fff9f2,#fff);padding:8px;border-radius:8px;border:1px solid #ffecb8}
+    .small-muted{font-size:12px;color:rgba(11,37,78,0.5)}
+
+    /* responsive tweaks */
+    @media(max-width:520px){
+      header h1{font-size:14px}
+      .logo{width:40px;height:40px}
+      .badge{font-size:12px}
+      .btn{padding:8px 10px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <!-- animated background layers -->
+  <div class="bg-anim" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="logo">EE</div>
+      <div>
+        <h1>EduEarn — Study & Earn</h1>
+        <div class="small">Learn • Upload PPT • Take Quizzes • Convert Credits to ₹</div>
+      </div>
+    </div>
+
+    <nav>
+      <ul>
+        <li><a href="#" onclick="show('home')">Home</a></li>
+        <li><a href="#" onclick="show('study')">Study</a></li>
+        <li><a href="#" onclick="show('quiz')">Quiz</a></li>
+        <li><a href="#" onclick="show('ppt')">PPT</a></li>
+        <li><a href="#" onclick="show('wallet')">Wallet</a></li>
+        <li><a href="#" onclick="show('login')">Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HOME -->
+    <section id="home" class="card">
+      <div class="hero">
+        <div>
+          <h2>Welcome to EduEarn</h2>
+          <p class="small">Let's start.</p>
+          <div class="color-chips" aria-hidden="true">
+
+          <div class="top-actions">
+            <button class="btn" onclick="show('study')">Study Materials (50+)</button>
+            <button class="btn" onclick="show('quiz')">Take Quiz (5 Random)</button>
+            <button class="btn" onclick="show('ppt')">PPT Library & Upload</button>
+            <button class="btn" onclick="show('wallet')">Wallet & Withdraw</button>
+            <button class="btn secondary" onclick="show('login')">Login / Register</button>
+          </div>
+        </div>
+
+        <div style="text-align:right">
+          <div class="badge" id="userBadge">Not logged in</div>
+          <div class="small" style="margin-top:6px">Credits: <strong id="creditsBadge">0</strong></div>
+          <div class="small-muted" style="margin-top:8px">Conversion: <strong>100 credits = ₹1</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid" style="margin-top:16px">
+
+      <!-- left column -->
+      <div>
+
+        <!-- LOGIN -->
+        <section id="login" class="card" style="display:none">
+          <h3>Login / Register</h3>
+          <p class="small">Simulated local login. New username will register automatically.</p>
+          <form id="loginForm">
+            <label class="input">Username <input type="text" id="loginUser" required placeholder="username"></label>
+            <label class="input">Password <input type="password" id="loginPass" required placeholder="password"></label>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" type="submit">Login / Register</button>
+              <button type="button" class="btn secondary" onclick="logout()">Logout</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STUDY -->
+        <section id="study" class="card" style="display:none">
+          <h3>Study Material (50+)</h3>
+          <p class="small">Links to guides, tutorials and docs. Open and learn!</p>
+          <ul class="study-list" id="studyList"></ul>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz" class="card" style="display:none">
+          <h3>Quiz — 5 Random Multiple-Choice Questions</h3>
+          <p class="small">Har correct answer = <strong>10 credits</strong>. Choose topic or All. General Knowledge included.</p>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <select id="quizTopic" aria-label="Quiz Topic"></select>
+            <select id="quizDifficulty">
+              <option value="any">Any Difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <button class="btn" onclick="startQuiz()">Start New Quiz</button>
+            <button class="btn secondary" onclick="showHistory()">View Quiz History</button>
+          </div>
+
+          <div id="quizArea" style="display:none">
+            <div id="quizQuestions"></div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn" onclick="submitQuizAnswers()">Submit Quiz</button>
+              <button class="btn secondary" onclick="cancelQuiz()">Cancel</button>
+            </div>
+          </div>
+
+          <div id="quizResult" style="display:none;margin-top:12px"></div>
+          <div id="quizHistory" style="display:none;margin-top:12px"></div>
+        </section>
+
+        <!-- PPT -->
+        <section id="ppt" class="card" style="display:none">
+          <h3>PPT Library (20+) & Upload</h3>
+          <p class="small">Pre-uploaded sample PPTs shown. You can simulate upload to earn credits.</p>
+          <div class="ppt-grid" id="pptList"></div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(11,37,78,0.04)">
+
+          <h4>Upload PPT (simulated)</h4>
+          <input type="file" id="pptFile"><br>
+          <label class="input">Title <input type="text" id="pptTitle" placeholder="PPT title"></label>
+          <label class="input">Choose credit reward (default 5) <input type="number" id="pptCredit" value="5" min="1" max="100"></label>
+          <div style="margin-top:8px"><button class="btn" onclick="uploadPPT()">Upload & Earn Credits</button></div>
+        </section>
+
+        <!-- WALLET -->
+        <section id="wallet" class="card" style="display:none">
+          <h3>Wallet & Withdraw</h3>
+          <p class="small">Credits convert to ₹: <strong>100 credits = ₹1</strong>. Convert and request withdrawal.</p>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+            <div><strong>Credits:</strong> <span id="creditsDisplay">0</span></div>
+            <div><strong>Balance (₹):</strong> ₹<span id="moneyDisplay">0.00</span></div>
+            <button class="btn secondary" onclick="convertAll()">Convert All Credits</button>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:260px">
+              <h4>Request Withdrawal</h4>
+              <label class="input">Amount (₹) <input type="number" id="withdrawAmount" min="1" placeholder="Amount in ₹"></label>
+              <label class="input">Method
+                <select id="withdrawMethod">
+                  <option value="upi">UPI</option>
+                  <option value="bank">Bank Transfer</option>
+                </select>
+              </label>
+              <label class="input" id="upiLabel">UPI ID <input type="text" id="upiId" placeholder="example@bank"></label>
+              <label class="input" id="bankLabel" style="display:none">Bank Details (A/C no, IFSC) <textarea id="bankDetails" placeholder="A/C: ..., IFSC: ..., Name: ..."></textarea></label>
+              <div style="margin-top:8px"><button class="btn" onclick="requestWithdraw()">Submit Withdraw Request</button></div>
+            </div>
+
+            <div style="width:320px;min-width:220px">
+              <h4>Pending Withdrawals</h4>
+              <div id="pendingList"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- right column (sidebar) -->
+      <aside>
+        <div class="card">
+          <h4>Quick Actions</h4>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" onclick="show('study')">Open Study</button>
+            <button class="btn" onclick="show('quiz')">Open Quiz</button>
+            <button class="btn" onclick="show('ppt')">Open PPT</button>
+            <button class="btn" onclick="show('wallet')">Open Wallet</button>
+            <button class="btn secondary" onclick="openAdmin()">Admin (Sim)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Leaderboard (Top Users)</h4>
+          <div id="leaderboard"></div>
+        </div>
+
+        <div class="card">
+          <h4>Info</h4>
+          <p class="small">Data is saved locally in your browser (localStorage). </p>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer>© 2025 EduEarn • </footer>
+
+  <script>
+    /* -------------------------
+       Constants & Storage
+       ------------------------- */
+    const CREDIT_TO_RUPEE = 100; // 100 credits = ₹1
+    let currentUser = null;
+
+    function load(key, fallback){
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; }
+    }
+    function save(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+
+    const store = {
+      users: load('ee_users', {}), // {username:{pass,credits,balance,history:[]}}
+      pptUploads: load('ee_pptUploads', []),
+      pendingWithdrawals: load('ee_pendingWithdrawals', []),
+      quizHistory: load('ee_quizHistory', []),
+      studyMaterials: [],
+      pptLibrary: []
+    };
+
+    // create demo user if none
+    if(!Object.keys(store.users).length){
+      store.users['guest'] = {pass:'guest', credits: 200, balance:0, history:[]}; // demo credits
+      save('ee_users', store.users);
+    }
+
+    /* -------------------------
+       Study Materials (50+)
+       ------------------------- */
+    const studyArray = [
+      {title:"HTML Basics — W3Schools", url:"https://www.w3schools.com/html/"},
+      {title:"CSS Tutorial — W3Schools", url:"https://www.w3schools.com/css/"},
+      {title:"JavaScript Tutorial — W3Schools", url:"https://www.w3schools.com/js/"},
+      {title:"Modern HTML5 Guide", url:"https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/HTML5"},
+      {title:"CSS Flexbox Guide (MDN)", url:"https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Flexbox"},
+      {title:"JavaScript — MDN Basics", url:"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"},
+      {title:"React Official Docs", url:"https://react.dev/"},
+      {title:"Node.js Guide", url:"https://nodejs.org/en/docs/guides/"},
+      {title:"Express.js Tutorial", url:"https://expressjs.com/en/starter/installing.html"},
+      {title:"SQL Tutorial — W3Schools", url:"https://www.w3schools.com/sql/"},
+      {title:"DBMS — GeeksforGeeks", url:"https://www.geeksforgeeks.org/dbms/"},
+      {title:"Data Structures — GeeksforGeeks", url:"https://www.geeksforgeeks.org/data-structures/"},
+      {title:"Algorithms — GeeksforGeeks", url:"https://www.geeksforgeeks.org/fundamentals-of-algorithms/"},
+      {title:"Operating Systems — Tutorial", url:"https://www.geeksforgeeks.org/operating-system/"},
+      {title:"Computer Networks — GeeksforGeeks", url:"https://www.geeksforgeeks.org/computer-network-tutorials/"},
+      {title:"C Programming — TutorialPoint", url:"https://www.tutorialspoint.com/cprogramming/index.htm"},
+      {title:"C++ Tutorial — LearnCpp", url:"https://www.learncpp.com/"},
+      {title:"Java Tutorial — Javatpoint", url:"https://www.javatpoint.com/java-tutorial"},
+      {title:"Python Official Docs", url:"https://docs.python.org/3/tutorial/"},
+      {title:"Machine Learning Crash Course — Google", url:"https://developers.google.com/machine-learning/crash-course"},
+      {title:"Intro to AI — Coursera (audit)", url:"https://www.coursera.org/learn/ai-for-everyone"},
+      {title:"Compiler Design — Notes", url:"https://www.geeksforgeeks.org/compiler-design-tutorials/"},
+      {title:"Cloud Computing — Guide", url:"https://www.geeksforgeeks.org/cloud-computing/"},
+      {title:"Cyber Security Basics", url:"https://www.geeksforgeeks.org/cryptography-and-network-security/"},
+      {title:"Database Normalization", url:"https://www.geeksforgeeks.org/dbms-normalization/"},
+      {title:"Bootstrap 5 Guide", url:"https://getbootstrap.com/docs/5.0/getting-started/introduction/"},
+      {title:"Git & GitHub — Guide", url:"https://docs.github.com/en/get-started/using-git"},
+      {title:"REST API Design", url:"https://restfulapi.net/"},
+      {title:"Docker Overview", url:"https://www.docker.com/why-docker"},
+      {title:"Kubernetes Basics", url:"https://kubernetes.io/docs/tutorials/kubernetes-basics/"},
+      {title:"Data Science Roadmap", url:"https://www.ibm.com/cloud/learn/data-science-introduction"},
+      {title:"System Design Basics", url:"https://www.educative.io/courses/grokking-the-system-design-interview"},
+      {title:"Design Patterns — GeeksforGeeks", url:"https://www.geeksforgeeks.org/software-design-patterns/"},
+      {title:"OOP Concepts", url:"https://www.geeksforgeeks.org/object-oriented-programming-oops-concept-in-java/"},
+      {title:"Discrete Mathematics Notes", url:"https://www.cse.iitk.ac.in/users/amit/courses/cs104/"},
+      {title:"Probability & Statistics — Notes", url:"https://www.probabilitycourse.com/"},
+      {title:"AI Ethics — Intro", url:"https://plato.stanford.edu/entries/ethics-ai/"},
+      {title:"HTTP & Web Basics", url:"https://developer.mozilla.org/en-US/docs/Web/HTTP"},
+      {title:"Performance Optimization", url:"https://web.dev/learn-performance/"},
+      {title:"Accessibility (a11y) Guide", url:"https://www.w3.org/WAI/standards-guidelines/wcag/"},
+      {title:"Responsive Web Design", url:"https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design"},
+      {title:"Regular Expressions — Tutorial", url:"https://www.regular-expressions.info/"},
+      {title:"Linux Command Line Basics", url:"https://linuxjourney.com/"},
+      {title:"Networking Commands (ping, traceroute)", url:"https://www.geeksforgeeks.org/common-networking-commands/"},
+      {title:"Object Detection — Intro", url:"https://towardsdatascience.com/introduction-to-object-detection-5f4f1f5b5f6a"},
+      {title:"NLP Basics", url:"https://www.nltk.org/"},
+      {title:"Graph Algorithms", url:"https://www.geeksforgeeks.org/graph-data-structure-and-algorithms/"},
+      {title:"Dynamic Programming — Guide", url:"https://www.geeksforgeeks.org/dynamic-programming/"},
+      {title:"AES Encryption Overview", url:"https://csrc.nist.gov/publications/detail/fips/197/final"}
+    ];
+    while(studyArray.length < 52){
+      studyArray.push({title:"Extra Topic " + (studyArray.length+1), url:"https://example.com/topic"+(studyArray.length+1)});
+    }
+    store.studyMaterials = studyArray;
+
+    /* -------------------------
+       PPT Library (20 sample links)
+       ------------------------- */
+    store.pptLibrary = [
+      {title:"Intro to HTML - Slides", url:"https://www.slideshare.net/slideshow/introduction-to-html-9088114/9088114"},
+      {title:"CSS Basics PPT", url:"https://www.slideshare.net/slideshow/cascading-style-sheet-css-49127243/49127243"},
+      {title:"JavaScript Fundamentals", url:"https://www.slideshare.net/slideshow/javascriptbasicsppt/257269861"},
+      {title:"DBMS Concepts PPT", url:"https://www.slideshare.net/slideshow/basic-concept-of-database/49544138"},
+      {title:"Operating System PPT", url:"https://www.slideshare.net/slideshow/operating-system-presentation-60556413/60556413"},
+      {title:"Computer Networks PPT", url:"https://www.slideshare.net/slideshow/computer-network-53811487/53811487"},
+      {title:"Data Structures PPT", url:"https://www.slideshare.net/slideshow/data-structure-ppt-138483078/138483078"},
+      {title:"Algorithms PPT", url:"https://www.slideshare.net/slideshow/algorithm-86723318/86723318"},
+      {title:"Machine Learning PPT", url:"https://www.slideshare.net/slideshow/machine-learning-ppt-143214180/143214180"},
+      {title:"AI Intro PPT", url:"https://www.slideshare.net/slideshow/artificial-intelligence-basic-ppt/205893924"},
+      {title:"Web Development PPT", url:"https://www.slideshare.net/slideshow/web-development-ppt-250270935/250270935"},
+      {title:"Software Engineering PPT", url:"https://www.slideshare.net/slideshow/unit-1-introduction-to-software-engineeringppt/259112191"},
+      {title:"Cloud Computing PPT", url:"https://www.slideshare.net/slideshow/cloud-computing-simple-ppt-41561620/41561620"},
+      {title:"Cyber Security PPT", url:"https://www.slideshare.net/slideshow/cyber-security-prt/27313498"},
+      {title:"Compiler Design PPT", url:"https://www.slideshare.net/slideshow/compiler-design-unit-1/251299422"},
+      {title:"Database Design PPT", url:"https://www.slideshare.net/slideshow/database-design-42290826/42290826"},
+      {title:"Project Management PPT", url:"https://www.slideshare.net/slideshow/project-management-ppt-133183923/133183923"},
+      {title:"Linux Basics PPT", url:"https://www.slideshare.net/slideshow/linux-basics-244673958/244673958"},
+      {title:"Networking Tools PPT", url:"https://www.slideshare.net/slideshow/networking-tools-123054139/123054139"},
+      {title:"Interview Prep PPT", url:"https://www.slideshare.net/slideshow/presentation-on-interview-34512579/34512579"}
+    ];
+
+    /* -------------------------
+       Quiz Bank — include General Knowledge
+       Generate 500 MCQs by cycling through base QA (tech + GK)
+       ------------------------- */
+    const baseQA = [
+      // Technical / CS
+      {q:"What does HTML stand for?", a:"HyperText Markup Language"},
+      {q:"Which tag is used for a paragraph in HTML?", a:"<p>"},
+      {q:"What does CSS stand for?", a:"Cascading Style Sheets"},
+      {q:"Which property is used to change text color in CSS?", a:"color"},
+      {q:"Which language is used for web page behavior?", a:"JavaScript"},
+      {q:"Which symbol is used for IDs in CSS selectors?", a:"#"},
+      {q:"Which HTML tag is used to include JavaScript?", a:"<script>"},
+      {q:"Which method adds a new element at the end of an array in JavaScript?", a:"push"},
+      {q:"What does SQL stand for?", a:"Structured Query Language"},
+      {q:"Which SQL command is used to retrieve data?", a:"SELECT"},
+      {q:"Which protocol is used to load web pages?", a:"HTTP"},
+      {q:"Which port is default for HTTP?", a:"80"},
+      {q:"What does TCP stand for?", a:"Transmission Control Protocol"},
+      {q:"IP in networking stands for?", a:"Internet Protocol"},
+      {q:"Which OS is open-source?", a:"Linux"},
+      {q:"Which data structure uses FIFO?", a:"Queue"},
+      {q:"Which data structure uses LIFO?", a:"Stack"},
+      {q:"What is the full form of DNS?", a:"Domain Name System"},
+      {q:"Which is a NoSQL database?", a:"MongoDB"},
+      {q:"Which language is primarily used for Android native development?", a:"Java"},
+      {q:"Which is a JavaScript framework for UI?", a:"React"},
+      {q:"Which CSS framework is utility-first?", a:"Tailwind CSS"},
+      {q:"What is Big O for binary search?", a:"O(log n)"},
+      {q:"What is Big O for linear search?", a:"O(n)"},
+      {q:"What does API stand for?", a:"Application Programming Interface"},
+      {q:"Which HTTP method is used to create a resource?", a:"POST"},
+      {q:"Which HTTP method is used to update a resource?", a:"PUT"},
+      {q:"Which command initializes a new git repo?", a:"git init"},
+      {q:"Which command stages changes in git?", a:"git add"},
+      {q:"Which command commits staged changes in git?", a:"git commit"},
+      {q:"Which HTML element contains metadata?", a:"<head>"},
+      {q:"Which CSS property controls layout flow?", a:"display"},
+      {q:"Which protocol secures HTTP?", a:"HTTPS"},
+      {q:"HTTPS uses which port by default?", a:"443"},
+      {q:"Which storage is non-volatile?", a:"ROM"},
+      {q:"Which memory is faster: RAM or ROM?", a:"RAM"},
+      {q:"Which sorting algorithm is divide-and-conquer?", a:"Merge Sort"},
+      {q:"Which sorting algorithm is in-place and average O(n log n)?", a:"Quick Sort"},
+      {q:"What does JSON stand for?", a:"JavaScript Object Notation"},
+      {q:"Which header element defines page title?", a:"<title>"},
+      {q:"What is the extension for Python files?", a:".py"},
+      {q:"Which command shows current branch in git?", a:"git branch"},
+      {q:"IPV4 address length in bits?", a:"32"},
+      {q:"IPV6 address length in bits?", a:"128"},
+      {q:"Which HTTP status code means Not Found?", a:"404"},
+      {q:"Which HTTP status code means OK?", a:"200"},
+      {q:"Which data model is relational?", a:"Tables"},
+      {q:"Which Linux command lists files?", a:"ls"},
+      {q:"Which Linux command prints current directory?", a:"pwd"},
+      {q:"Which markup language is used for documents?", a:"HTML"},
+      {q:"Which is a common frontend build tool?", a:"webpack"},
+      {q:"Which JS function delays execution for specified ms (callback)?", a:"setTimeout"},
+      {q:"Which algorithm finds shortest path in weighted graph?", a:"Dijkstra"},
+      // General Knowledge (added)
+      {q:"Who was the first Prime Minister of India?", a:"Jawaharlal Nehru"},
+      {q:"What is the capital of France?", a:"Paris"},
+      {q:"How many continents are there on Earth?", a:"7"},
+      {q:"Which planet is known as the Red Planet?", a:"Mars"},
+      {q:"Who wrote the play 'Romeo and Juliet'?", a:"William Shakespeare"},
+      {q:"What is the chemical symbol for water?", a:"H2O"},
+      {q:"Which is the largest ocean on Earth?", a:"Pacific Ocean"},
+      {q:"In which year did India gain independence?", a:"1947"},
+      {q:"What is the currency of Japan?", a:"Yen"},
+      {q:"Who is known as the father of computers?", a:"Charles Babbage"},
+      {q:"Which country hosted the 2016 Summer Olympics?", a:"Brazil"},
+      {q:"Which element has atomic number 6?", a:"Carbon"},
+      {q:"What is the hardest natural substance on Earth?", a:"Diamond"},
+      {q:"Which gas do plants absorb from the atmosphere?", a:"Carbon dioxide"},
+      {q:"Who painted the Mona Lisa?", a:"Leonardo da Vinci"},
+      {q:"What is the tallest mountain in the world?", a:"Mount Everest"},
+      {q:"Which city is known as the Big Apple?", a:"New York City"},
+      {q:"What is the largest mammal in the world?", a:"Blue Whale"},
+      {q:"Which country is called the Land of the Rising Sun?", a:"Japan"},
+      {q:"Who discovered penicillin?", a:"Alexander Fleming"},
+      {q:"Which language has the most native speakers?", a:"Mandarin Chinese"},
+      {q:"Which year did World War II end?", a:"1945"},
+      {q:"What is the smallest prime number?", a:"2"},
+      {q:"Which river is the longest in the world?", a:"Nile"},
+      {q:"Who invented the telephone?", a:"Alexander Graham Bell"},
+      {q:"Which organ purifies blood in the human body?", a:"Kidneys"},
+      {q:"What is the capital of Australia?", a:"Canberra"},
+      {q:"Which metal is liquid at room temperature?", a:"Mercury"},
+      {q:"What does DNA stand for?", a:"Deoxyribonucleic Acid"},
+      {q:"Which Italian city is famous for canals?", a:"Venice"}
+    ];
+
+    const distractorsPool = [
+      "HyperText Markup Language","Cascading Style Sheets","JavaScript","Structured Query Language",
+      "Transmission Control Protocol","Internet Protocol","Linux","Queue","Stack","Domain Name System",
+      "MongoDB","Java","React","Tailwind CSS","O(log n)","O(n)","Application Programming Interface",
+      "POST","PUT","git init","git add","git commit","<head>","display","HTTPS","443","ROM","RAM",
+      "Merge Sort","Quick Sort","JavaScript Object Notation","<title>",".py","git branch","32","128",
+      "404","200","Tables","ls","pwd","HTML","webpack","setTimeout","Dijkstra","<p>","#","color","push",
+      "Jawaharlal Nehru","Paris","7","Mars","William Shakespeare","H2O","Pacific Ocean","1947","Yen",
+      "Charles Babbage","Brazil","Carbon","Diamond","Carbon dioxide","Leonardo da Vinci","Mount Everest",
+      "New York City","Blue Whale","Japan","Alexander Fleming","Mandarin Chinese","1945","2","Nile",
+      "Alexander Graham Bell","Kidneys","Canberra","Mercury","Deoxyribonucleic Acid","Venice","Moscow","London",
+      "Delhi","Beijing","Madrid","Rome","Berlin","Seoul"
+    ];
+
+    const QUIZ_BANK = [];
+    function pickTopic(q){
+      q = q.toLowerCase();
+      if(q.includes("html")||q.includes("<p>")||q.includes("css")||q.includes("display")) return "HTML/CSS";
+      if(q.includes("javascript")||q.includes("settimeout")||q.includes("js")) return "JavaScript";
+      if(q.includes("sql")||q.includes("database")||q.includes("select")) return "Databases";
+      if(q.includes("tcp")||q.includes("ip")||q.includes("http")||q.includes("dns")) return "Networking";
+      if(q.includes("git")||q.includes("branch")) return "Tools";
+      if(q.includes("linux")||q.includes("ls")||q.includes("pwd")) return "Linux";
+      if(q.includes("sort")||q.includes("dijkstra")||q.includes("algorithm")) return "Algorithms";
+      if(q.includes("machine")||q.includes("ai")) return "AI/ML";
+      // GK detection:
+      const gkWords = ["prime minister","capital","continent","planet","play","chemical","ocean","independence","currency","father of computers","olympics","atomic","diamond","plants","painted the mona","mountain","big apple","mammal","rising sun","penicillin","mandarin","world war","prime number","river","telephone","kidneys","canberra","mercury","dna","venice"];
+      for(const w of gkWords) if(q.includes(w)) return "General Knowledge";
+      return "General";
+    }
+
+    function generateQuizBank(target=500){
+      let i=0;
+      while(QUIZ_BANK.length < target){
+        const base = baseQA[i % baseQA.length];
+        let qText = base.q;
+        // minor variants for diversity
+        if(QUIZ_BANK.length % 7 === 0) qText += " (practice)";
+        if(QUIZ_BANK.length % 13 === 0) qText = qText.replace("Which","Which one");
+        const correct = base.a;
+        const opts = new Set([correct]);
+        while(opts.size < 4){
+          const pick = distractorsPool[Math.floor(Math.random()*distractorsPool.length)];
+          opts.add(pick);
+        }
+        const optArray = Array.from(opts).sort(()=>Math.random()-0.5);
+        QUIZ_BANK.push({
+          id: QUIZ_BANK.length+1,
+          q: qText,
+          options: optArray,
+          ans: correct,
+          topic: pickTopic(base.q),
+          difficulty: (QUIZ_BANK.length % 3 === 0 ? 'easy' : (QUIZ_BANK.length % 3 === 1 ? 'medium' : 'hard'))
+        });
+        i++;
+      }
+    }
+    generateQuizBank(500);
+
+    /* -------------------------
+       Render helpers
+       ------------------------- */
+    function show(sectionId){
+      document.querySelectorAll('main .card, main section.card').forEach(s=>{
+        if(s.id) s.style.display = 'none';
+      });
+      const el = document.getElementById(sectionId);
+      if(el) el.style.display = 'block';
+      if(sectionId === 'study') renderStudy();
+      if(sectionId === 'ppt') renderPPT();
+      if(sectionId === 'wallet') renderWallet();
+      if(sectionId === 'quiz') renderQuizSetup();
+      if(sectionId === 'login') renderLogin();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function renderStudy(){
+      const ul = document.getElementById('studyList');
+      ul.innerHTML = '';
+      store.studyMaterials.forEach((s,i)=>{
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderPPT(){
+      const container = document.getElementById('pptList');
+      container.innerHTML = '';
+      store.pptLibrary.forEach((p,i)=>{
+        const div = document.createElement('div');
+        div.className = 'ppt-item';
+        div.innerHTML = `<strong>${escapeHtml(p.title)}</strong><div class="meta"><a href="${p.url}" target="_blank">Open PPT</a></div>`;
+        container.appendChild(div);
+      });
+      // show uploads too
+      store.pptUploads.forEach((p)=>{
+        const div = document.createElement('div');
+        div.className = 'ppt-item';
+        div.innerHTML = `<strong>${escapeHtml(p.title)}</strong><div class="meta">Uploaded by ${escapeHtml(p.user)} • Credits: ${p.credit}</div>`;
+        container.appendChild(div);
+      });
+    }
+
+    /* -------------------------
+       Quiz flow
+       ------------------------- */
+    let activeQuiz = null;
+    function renderQuizSetup(){
+      // populate topics
+      const sel = document.getElementById('quizTopic');
+      sel.innerHTML = '';
+      const topics = new Set(QUIZ_BANK.map(q=>q.topic));
+      const arr = Array.from(topics).sort();
+      sel.appendChild(new Option('All Topics','all'));
+      arr.forEach(t=>{
+        sel.appendChild(new Option(t,t));
+      });
+      document.getElementById('quizArea').style.display = 'none';
+      document.getElementById('quizResult').style.display = 'none';
+      document.getElementById('quizHistory').style.display = 'none';
+    }
+
+    function startQuiz(){
+      const topic = document.getElementById('quizTopic').value;
+      const diff = document.getElementById('quizDifficulty').value;
+      let pool = (topic === 'all') ? QUIZ_BANK.slice() : QUIZ_BANK.filter(q=>q.topic === topic);
+      if(diff !== 'any') pool = pool.filter(q=>q.difficulty === diff);
+      if(pool.length < 5){ alert('Not enough questions for this filter. Choose All / Any Difficulty.'); return; }
+      // pick 5 distinct random
+      const rnd = [];
+      while(rnd.length < 5){
+        const pick = pool[Math.floor(Math.random()*pool.length)];
+        if(!rnd.find(x=>x.id===pick.id)) rnd.push(pick);
+      }
+      activeQuiz = {questions: rnd, start: Date.now()};
+      // render
+      const container = document.getElementById('quizQuestions');
+      container.innerHTML = '';
+      activeQuiz.questions.forEach((q,i)=>{
+        const div = document.createElement('div');
+        div.className = 'quiz-q';
+        let html = `<div><strong>Q${i+1}:</strong> ${escapeHtml(q.q)}</div>`;
+        q.options.forEach((opt,j)=>{
+          const id = `opt_${i}_${j}`;
+          html += `<label class="option"><input type="radio" name="q_${i}" value="${escapeHtml(opt)}" id="${id}"> ${escapeHtml(opt)}</label>`;
+        });
+        div.innerHTML = html;
+        container.appendChild(div);
+      });
+      document.getElementById('quizArea').style.display = 'block';
+      document.getElementById('quizResult').style.display = 'none';
+      document.getElementById('quizHistory').style.display = 'none';
+    }
+
+    function submitQuizAnswers(){
+      if(!activeQuiz) return;
+      let correct = 0;
+      activeQuiz.questions.forEach((q,i)=>{
+        const nodes = document.getElementsByName('q_'+i);
+        let chosen = null;
+        nodes.forEach(n=>{ if(n.checked) chosen = n.value; });
+        if(chosen && chosen.toLowerCase().trim() === q.ans.toLowerCase().trim()) correct++;
+      });
+      const score = correct * 10;
+      if(!currentUser){ alert('Login first to earn credits.'); return; }
+      store.users[currentUser].credits = (store.users[currentUser].credits || 0) + score;
+      save('ee_users', store.users);
+      const rec = {user: currentUser, date: new Date().toISOString(), score, correct, total: activeQuiz.questions.length};
+      store.quizHistory.push(rec); save('ee_quizHistory', store.quizHistory);
+      const resDiv = document.getElementById('quizResult');
+      resDiv.innerHTML = `<div class="card"><strong>Quiz Submitted</strong><p class="small">Score: ${score} • Correct: ${correct}/${activeQuiz.questions.length}</p><p class="small">Credits added to your wallet.</p></div>`;
+      resDiv.style.display = 'block';
+      document.getElementById('quizArea').style.display = 'none';
+      activeQuiz = null;
+      refreshUI();
+    }
+
+    function cancelQuiz(){
+      activeQuiz = null;
+      document.getElementById('quizArea').style.display = 'none';
+    }
+
+    function showHistory(){
+      if(!currentUser){ alert('Login to see your quiz history.'); return; }
+      const hist = store.quizHistory.filter(h=>h.user === currentUser);
+      const div = document.getElementById('quizHistory');
+      if(!hist.length){ div.innerHTML = '<div class="small">No quiz history.</div>'; div.style.display='block'; return; }
+      div.innerHTML = '<ul class="small">' + hist.slice(-10).reverse().map(h=>`<li>${new Date(h.date).toLocaleString()}: Score ${h.score} (${h.correct}/${h.total})</li>`).join('') + '</ul>';
+      div.style.display = 'block';
+    }
+
+    /* -------------------------
+       PPT Upload (simulated)
+       ------------------------- */
+    function uploadPPT(){
+      if(!currentUser){ alert('Login first to upload PPT.'); return; }
+      const fileEl = document.getElementById('pptFile');
+      const titleEl = document.getElementById('pptTitle');
+      const creditEl = document.getElementById('pptCredit');
+      const title = titleEl.value || (fileEl.files && fileEl.files[0] ? fileEl.files[0].name : 'Untitled PPT');
+      const credit = parseInt(creditEl.value) || 5;
+      const rec = {id: Date.now(), title, user: currentUser, credit, date: new Date().toISOString()};
+      store.pptUploads.unshift(rec);
+      save('ee_pptUploads', store.pptUploads);
+      store.users[currentUser].credits = (store.users[currentUser].credits || 0) + credit;
+      save('ee_users', store.users);
+      // clear
+      titleEl.value=''; if(fileEl) fileEl.value='';
+      alert(`PPT uploaded. You earned ${credit} credits.`);
+      renderPPT(); refreshUI();
+    }
+
+    /* -------------------------
+       Wallet / Withdraw
+       ------------------------- */
+    function convertAll(){
+      if(!currentUser){ alert('Please login first.'); return; }
+      const credits = store.users[currentUser].credits || 0;
+      if(credits < CREDIT_TO_RUPEE){ alert(`Minimum ${CREDIT_TO_RUPEE} credits needed to convert ₹1. You have ${credits} credits.`); return; }
+      const rupees = Math.floor(credits / CREDIT_TO_RUPEE);
+      const usedCredits = rupees * CREDIT_TO_RUPEE;
+      store.users[currentUser].credits -= usedCredits;
+      store.users[currentUser].balance = (store.users[currentUser].balance || 0) + rupees;
+      save('ee_users', store.users);
+      alert(`Converted ${usedCredits} credits → ₹${rupees}.`);
+      refreshUI();
+      renderWallet();
+    }
+
+    function requestWithdraw(){
+      if(!currentUser){ alert('Please login.'); return; }
+      const amt = parseFloat(document.getElementById('withdrawAmount').value || 0);
+      if(!amt || amt <= 0){ alert('Enter valid amount'); return; }
+      const method = document.getElementById('withdrawMethod').value;
+      let details = '';
+      if(method === 'upi'){
+        details = document.getElementById('upiId').value.trim();
+        if(!details) { alert('Provide UPI ID'); return; }
+      } else {
+        details = document.getElementById('bankDetails').value.trim();
+        if(!details) { alert('Provide bank details'); return; }
+      }
+      const bal = store.users[currentUser].balance || 0;
+      if(amt > bal){ alert('Insufficient balance. Convert credits first or reduce amount.'); return; }
+      const req = {id: 'wd'+Date.now(), user: currentUser, amount: amt, method, details, date: new Date().toISOString(), status:'pending'};
+      store.pendingWithdrawals.unshift(req);
+      save('ee_pendingWithdrawals', store.pendingWithdrawals);
+      store.users[currentUser].balance -= amt;
+      save('ee_users', store.users);
+      alert('Withdrawal request submitted and marked pending.');
+      renderPending();
+      refreshUI();
+    }
+
+    function renderPending(){
+      const el = document.getElementById('pendingList');
+      const arr = store.pendingWithdrawals.filter(p=>p.user === currentUser);
+      if(!arr.length) { el.innerHTML = '<div class="small">No pending requests.</div>'; return; }
+      el.innerHTML = arr.map(p=>`<div class="pending"><strong>₹${p.amount}</strong> • ${p.method.toUpperCase()} • ${new Date(p.date).toLocaleString()}</div>`).join('');
+    }
+
+    function renderWallet(){
+      document.getElementById('creditsDisplay').innerText = (store.users[currentUser]?.credits || 0);
+      document.getElementById('moneyDisplay').innerText = ((store.users[currentUser]?.balance || 0).toFixed(2));
+      renderPending();
+    }
+
+    /* -------------------------
+       Login / Logout / UI refresh
+       ------------------------- */
+    function renderLogin(){
+      document.getElementById('loginUser').value = currentUser || '';
+      document.getElementById('loginPass').value = '';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if(!u || !p) return alert('Enter username & password');
+      if(store.users[u]){
+        if(store.users[u].pass !== p) return alert('Password incorrect for existing user.');
+      } else {
+        store.users[u] = {pass:p, credits:0, balance:0, history:[]};
+        save('ee_users', store.users);
+        alert('New account created & logged in.');
+      }
+      currentUser = u;
+      save('ee_currentUser', currentUser);
+      refreshUI();
+      show('home');
+    });
+
+    function logout(){
+      currentUser = null;
+      save('ee_currentUser', null);
+      refreshUI();
+      alert('Logged out.');
+    }
+
+    function refreshUI(){
+      currentUser = currentUser || load('ee_currentUser', null);
+      document.getElementById('userBadge').innerText = currentUser ? currentUser : 'Not logged in';
+      document.getElementById('creditsBadge').innerText = (currentUser && store.users[currentUser]) ? store.users[currentUser].credits || 0 : 0;
+      const cd = document.getElementById('creditsDisplay'); if(cd) cd.innerText = (currentUser && store.users[currentUser]) ? (store.users[currentUser].credits || 0) : 0;
+      const md = document.getElementById('moneyDisplay'); if(md) md.innerText = ((currentUser && store.users[currentUser] && store.users[currentUser].balance) ? store.users[currentUser].balance.toFixed(2) : '0.00');
+      // leaderboard
+      const lb = document.getElementById('leaderboard');
+      const all = Object.keys(store.users).map(u=>({user:u, credits:store.users[u].credits||0}));
+      all.sort((a,b)=>b.credits - a.credits);
+      lb.innerHTML = all.slice(0,6).map(u=>`<div class="small">${escapeHtml(u.user)}: ${u.credits} cr</div>`).join('');
+      save('ee_users', store.users);
+    }
+
+    (function init(){
+      store.pptUploads = load('ee_pptUploads', store.pptUploads);
+      store.pendingWithdrawals = load('ee_pendingWithdrawals', store.pendingWithdrawals);
+      store.quizHistory = load('ee_quizHistory', store.quizHistory);
+      currentUser = load('ee_currentUser', null);
+      refreshUI();
+      show('home');
+      renderPPT();
+    })();
+
+    /* -------------------------
+       Utilities & Admin (sim)
+       ------------------------- */
+    function escapeHtml(str){
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    document.getElementById('withdrawMethod').addEventListener('change', function(){
+      const m = this.value;
+      document.getElementById('upiLabel').style.display = (m==='upi') ? 'block' : 'none';
+      document.getElementById('bankLabel').style.display = (m==='bank') ? 'block' : 'none';
+    });
+
+    function openAdmin(){
+      const pwd = prompt('Admin pass (demo):');
+      if(pwd !== 'admin') return alert('Wrong.');
+      const pending = store.pendingWithdrawals;
+      if(!pending.length) return alert('No pending requests.');
+      const confirmProcess = confirm(`Process ${pending.length} pending requests? (This demo will mark them processed)`);
+      if(confirmProcess){
+        pending.forEach(p=>p.status='processed');
+        save('ee_pendingWithdrawals', pending);
+        alert('All marked processed (demo).');
+        renderPending();
+      }
+    }
+
+    /* -------------------------
+       Particles animation (canvas)
+       ------------------------- */
+    (function particlesInit(){
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+      const particles = [];
+      const count = Math.min(140, Math.floor((w*h)/9000));
+      const colors = ['#ffffff','#fffae6','#e6fffb','#ffd6f0','#e8f0ff','#fff0d6'];
+      function rand(min,max){ return Math.random()*(max-min)+min; }
+      function make(){
+        for(let i=0;i<count;i++){
+          particles.push({
+            x: rand(0,w),
+            y: rand(0,h),
+            r: rand(0.8,3.5),
+            vx: rand(-0.4,0.4),
+            vy: rand(-0.2,0.6),
+            alpha: rand(0.25,0.9),
+            c: colors[Math.floor(Math.random()*colors.length)]
+          });
+        }
+      }
+      function resize(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; particles.length=0; make(); }
+      window.addEventListener('resize', resize);
+      make();
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        particles.forEach(p=>{
+          p.x += p.vx; p.y += p.vy;
+          if(p.x < -10) p.x = w+10;
+          if(p.x > w+10) p.x = -10;
+          if(p.y > h+20) p.y = -20;
+          if(p.y < -20) p.y = h+20;
+          ctx.beginPath();
+          ctx.fillStyle = p.c;
+          ctx.globalAlpha = p.alpha * 0.85;
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fill();
+        });
+        // connect some near points
+        for(let i=0;i<particles.length;i++){
+          for(let j=i+1;j<particles.length;j++){
+            const a=particles[i], b=particles[j];
+            const dx=a.x-b.x, dy=a.y-b.y;
+            const d = Math.sqrt(dx*dx+dy*dy);
+            if(d < 90){
+              ctx.beginPath();
+              ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+              ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+  </script>
+</body>
+</html>
